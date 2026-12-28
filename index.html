@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12355f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ictus Trento">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Ictus acuto — IVT / EVT — Trento</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#fff; --ink:#1b1f24; --muted:#5d6670; --line:#dde1e6; --soft:#eef0f3;
+  --accent:#1f5fa8; --accent-soft:#e6eef8;
+  --ok:#1e7a46; --ok-soft:#e3f3ea;
+  --grey:#6b4fa3; --grey-soft:#efe9f8;
+  --warn:#8a6d00; --warn-soft:#fdf6d8;
+  --bad:#b3261e; --bad-soft:#fbe7e5;
+  --na:#4c5560; --na-soft:#eceff2;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header.top{background:#12355f;color:#fff;padding:14px 20px}
+header.top h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.1px}
+header.top p{margin:4px 0 0;font-size:12.5px;opacity:.85}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;max-width:1500px;margin:0 auto;padding:18px}
+main{min-width:0}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;scroll-margin-top:70px}
+aside.panel{scroll-margin-top:70px}
+section.card h2{margin:0 0 4px;font-size:16.5px}
+section.card .sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:9px 0;border-top:1px solid var(--soft)}
+.f:first-of-type{border-top:0}
+.f.hidden{display:none}
+.f .lab{font-size:14px}
+.f .hint{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin-top:-2px}
+.f.wide{grid-template-columns:1fr}
+.f.unanswered .lab::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#c9ced5;margin-right:7px;vertical-align:middle}
+.f.answered .lab::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:middle}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink);border-left:1px solid var(--line);min-width:44px}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--soft)}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button.on.si{background:#a3361f}
+.seg button.on.no{background:#2d6b45}
+.seg.neutral button.on.si{background:var(--accent)}
+.seg.neutral button.on.no{background:var(--accent)}
+input[type=number],input[type=text],input[type=datetime-local],select,textarea{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=number]{width:110px}
+input[type=text]{width:260px;max-width:100%}
+textarea{width:100%;min-height:90px;resize:vertical}
+.unit{color:var(--muted);font-size:13px;margin-left:6px}
+.dtwrap{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.btn{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#184d89}
+.btn.small{padding:5px 9px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--soft);cursor:pointer}
+.chk:first-of-type{border-top:0}
+.chk input{width:18px;height:18px;margin-top:1px;accent-color:var(--accent)}
+.grouphead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 4px;flex-wrap:wrap}
+.calc{background:var(--accent-soft);border-radius:8px;padding:9px 12px;font-size:13.5px;margin:8px 0}
+.calc b{font-weight:650}
+.warnline{color:var(--bad);font-size:12.5px}
+/* NIHSS */
+.nih{padding:10px 0;border-top:1px solid var(--soft)}
+.nih .hint{font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.nopts{display:flex;flex-direction:column;gap:5px;margin-top:7px}
+.nopts button{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;font-size:13.5px;line-height:1.3;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.nopts button .sc{flex:0 0 22px;height:22px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px}
+.nopts button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.nopts button.on .sc{background:#fff;color:var(--accent)}
+.nih .lab{font-size:13.5px}
+.nihtot{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0 2px}
+.nihtot .big{font-size:22px;font-weight:700}
+.flagbox{background:var(--warn-soft);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:8px}
+/* Panel */
+aside.panel{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 160px);overflow:auto}
+.dec{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;border-left:6px solid var(--na)}
+.dec h3{margin:0;font-size:14px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.dec .verdict{font-size:20px;font-weight:700;margin:4px 0 2px}
+.dec .cor{display:inline-block;font-size:12px;font-weight:650;padding:2px 8px;border-radius:20px;background:var(--soft);margin-bottom:6px}
+.dec ul{margin:6px 0 0;padding-left:18px;font-size:13.3px}
+.dec li{margin:3px 0}
+.dec .blk{margin-top:9px}
+.dec .blk .t{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.dec .prov{font-size:12.5px;background:var(--soft);border-radius:6px;padding:5px 8px;margin-top:6px}
+.lv-indicated{border-left-color:var(--ok)} .lv-indicated .verdict{color:var(--ok)}
+.lv-grey{border-left-color:var(--grey)} .lv-grey .verdict{color:var(--grey)}
+.lv-case{border-left-color:var(--warn)} .lv-case .verdict{color:var(--warn)}
+.lv-incomplete{border-left-color:var(--accent)} .lv-incomplete .verdict{color:var(--accent)}
+.lv-notrec{border-left-color:var(--bad)} .lv-notrec .verdict{color:var(--bad)}
+.lv-contra{border-left-color:var(--bad);background:var(--bad-soft)} .lv-contra .verdict{color:var(--bad)}
+.lv-nodata{border-left-color:var(--na)} .lv-nodata .verdict{color:var(--na)}
+.times{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin-bottom:14px;font-size:13.5px}
+.times .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.times .row span:last-child{font-weight:650;text-align:right}
+.disc{font-size:12px;color:var(--muted);padding:0 4px}
+/* Report */
+.report table{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 14px}
+.report th,.report td{border-bottom:1px solid var(--soft);text-align:left;padding:5px 6px;vertical-align:top}
+.report th{background:var(--soft);font-weight:650}
+.report td:first-child{width:52%}
+.report h4{margin:14px 0 4px;font-size:14px}
+.exports{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.msg{font-size:12.5px;color:var(--muted);min-height:18px}
+/* mobile bar */
+/* top nav */
+nav.topnav{position:fixed;top:0;left:0;right:0;z-index:30;padding-top:calc(8px + env(safe-area-inset-top))!important;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav.topnav::-webkit-scrollbar{display:none}
+nav.topnav a{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:9px;background:#e4e7eb;color:#4a525b;border:1px solid transparent}
+nav.topnav a .cnt{font-size:11px;font-weight:500}
+nav.topnav a.done{background:var(--ok-soft);color:var(--ok);border-color:#b9dfc8}
+nav.topnav a.cur{border-color:var(--accent)}
+nav.topnav a.plain{background:var(--accent-soft);color:var(--accent)}
+/* bottom bar */
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.bbar a{flex:1;min-width:0;text-decoration:none;border-radius:10px;padding:7px 10px;color:#fff;line-height:1.2}
+.bbar a small{display:block;font-size:11px;font-weight:600;letter-spacing:.4px;opacity:.9}
+.bbar a b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbar .tm{flex:0 0 auto;background:var(--soft);color:var(--ink)}
+.st-grey{background:#8a939c}.st-lgreen{background:#8cc9a2;color:#0f3b22!important}.st-green{background:#1e7a46}.st-yellow{background:#f2c94c;color:#4a3800!important}.st-red{background:#b3261e}.st-violet{background:#6b4fa3}
+.flash{animation:flash 1.2s ease-out 2}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(30,122,70,.9)}70%{box-shadow:0 0 0 12px rgba(30,122,70,0)}100%{box-shadow:0 0 0 0 rgba(30,122,70,0)}}
+body{padding-bottom:84px;padding-top:calc(58px + env(safe-area-inset-top))}
+.grp{margin-top:8px}
+.grp h3{margin:10px 0 2px;font-size:14.5px}
+details.grp summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:8px 0}
+.dec.bs-grey{border-left-color:#8a939c}.dec.bs-lgreen{border-left-color:#8cc9a2}.dec.bs-green{border-left-color:#1e7a46}.dec.bs-yellow{border-left-color:#f2c94c}.dec.bs-red{border-left-color:#b3261e}.dec.bs-violet{border-left-color:#6b4fa3}
+.dec .badge{display:inline-block;font-size:12px;font-weight:650;padding:2px 8px;border-radius:20px;margin:2px 0 4px;color:#fff}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:12px;padding:18px 20px;max-width:380px;width:92%}
+.modal .box p{margin:0 0 14px}
+.modal .box .acts{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:1180px){
+  .layout{grid-template-columns:minmax(0,1fr) 340px}
+}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;padding:10px}
+  aside.panel{position:static;max-height:none}
+  .f{grid-template-columns:1fr}
+  .dtwrap{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Ictus ischemico acuto — valutazione per trombolisi (IVT) e trombectomia (EVT) · versione Trento</h1>
+  <p>Criteri da sintesi della 2026 AHA/ASA Guideline (Prabhakaran et al., Stroke 2026;57:e316–e436). Strumento di supporto: non sostituisce il giudizio clinico, il testo originale della linea guida né i protocolli locali. Nessun dato viene salvato: tutto si cancella chiudendo la pagina. <b>Protocollo locale: niente IVT in finestra estesa con perfusione; oltre 4,5 h solo mismatch DWI-FLAIR per esordio incerto/wake-up.</b></p>
+</header>
+<nav class="topnav" id="nav"></nav>
+<div class="layout">
+  <main id="form"></main>
+  <aside class="panel" id="panel"></aside>
+</div>
+<div class="bbar" id="bbar"></div>
+<div class="modal" id="modal"><div class="box"><p id="modalText"></p><div class="acts"><button class="btn" id="modalNo">Annulla</button><button class="btn primary" id="modalYes">Conferma</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ================= DATA ================= */
+let S = {};
+const MRS_OPTS=[['0','0 — nessun sintomo'],['1','1 — sintomi senza disabilità'],['2','2 — disabilità lieve, autonomo'],['3','3 — disabilità moderata, cammina da solo'],['4','4 — moderatamente grave, non cammina da solo'],['5','5 — grave, allettato']];
+const OCC_OPTS=[['nv','Non ancora valutata (CTA/MRA da fare)'],['nessuna','Nessuna occlusione'],['ica','ICA (carotide interna)'],['m1','ACM — M1'],['m2dom','ACM — M2 prossimale dominante'],['m2nondom','ACM — M2 non dominante o codominante'],['m3','ACM — M3'],['aca','ACA'],['acp','ACP'],['basilare','Basilare']];
+const MEVO=['m2nondom','m3','aca','acp'];
+const NIHSS=[['n1a','1a Livello di coscienza',3],['n1b','1b Domande (mese, età)',2],['n1c','1c Comandi (occhi, mano)',2],['n2','2 Sguardo',2],['n3','3 Campo visivo',3],['n4','4 Paralisi facciale',3],['n5a','5a Motorio arto superiore sx',4],['n5b','5b Motorio arto superiore dx',4],['n6a','6a Motorio arto inferiore sx',4],['n6b','6b Motorio arto inferiore dx',4],['n7','7 Atassia degli arti',2],['n8','8 Sensibilità',2],['n9','9 Linguaggio',3],['n10','10 Disartria',2],['n11','11 Estinzione e inattenzione',2]];
+const ARM=['Nessuno slivellamento per 10 s','Slivellamento prima di 10 s, senza toccare il letto','Qualche sforzo contro gravità, ma cade sul letto','Nessuno sforzo contro gravità, l’arto cade','Nessun movimento'];
+const LEG=['Nessuno slivellamento per 5 s','Slivellamento prima di 5 s, senza toccare il letto','Qualche sforzo contro gravità, ma cade sul letto','Nessuno sforzo contro gravità, l’arto cade','Nessun movimento'];
+const NIH_D={
+ n1a:{h:'',o:['Vigile','Soporoso: si risveglia con stimoli minori','Stuporoso: servono stimoli ripetuti o dolorosi','Coma: solo risposte riflesse o areattivo']},
+ n1b:{h:'Chiedere il mese e l’età.',o:['Risponde correttamente a entrambe','Risponde correttamente a una','Nessuna risposta corretta']},
+ n1c:{h:'Aprire/chiudere gli occhi, stringere/aprire la mano non paretica.',o:['Esegue entrambi i comandi','Esegue un comando','Nessun comando eseguito']},
+ n2:{h:'Solo movimenti oculari orizzontali.',o:['Normale','Paralisi parziale dello sguardo','Deviazione forzata o paralisi totale dello sguardo']},
+ n3:{h:'',o:['Nessun deficit','Emianopsia parziale (es. quadrantopsia)','Emianopsia completa','Emianopsia bilaterale (cecità, anche corticale)']},
+ n4:{h:'',o:['Movimenti normali e simmetrici','Paralisi minore (solco nasolabiale spianato, asimmetria del sorriso)','Paralisi parziale (totale o quasi della metà inferiore del volto)','Paralisi completa (metà superiore e inferiore, mono o bilaterale)']},
+ n5a:{h:'Braccio a 90° (seduto) o 45° (supino) per 10 s.',o:ARM},n5b:{h:'Braccio a 90° (seduto) o 45° (supino) per 10 s.',o:ARM},
+ n6a:{h:'Gamba a 30° (supino) per 5 s.',o:LEG},n6b:{h:'Gamba a 30° (supino) per 5 s.',o:LEG},
+ n7:{h:'Prova indice-naso e tallone-ginocchio; 0 anche se il paziente non capisce o è plegico.',o:['Assente','Presente in un arto','Presente in due arti']},
+ n8:{h:'',o:['Normale','Ipoestesia lieve-moderata (sente di meno ma avverte il tocco)','Ipoestesia severa o anestesia']},
+ n9:{h:'',o:['Normale, nessuna afasia','Afasia lieve-moderata','Afasia severa (comunicazione frammentaria)','Muto o afasia globale']},
+ n10:{h:'',o:['Normale','Disartria lieve-moderata (comprensibile con difficoltà)','Disartria severa o anartria (incomprensibile)']},
+ n11:{h:'',o:['Nessuna anomalia','Inattenzione o estinzione in una modalità','Emi-inattenzione profonda o in più di una modalità']}
+};
+const ABS=[
+ ['a_trauma','Trauma cranico moderato-severo < 14 giorni','Perdita di coscienza >30 min e GCS <13, oppure emorragia, contusione o frattura all’imaging'],
+ ['a_nch','Neurochirurgia intracranica o spinale < 14 giorni'],
+ ['a_midollo','Lesione midollare acuta < 3 mesi'],
+ ['a_neo','Neoplasia intra-assiale'],
+ ['a_endo','Sintomi compatibili con endocardite infettiva'],
+ ['a_aorta','Dissezione dell’arco aortico nota o sospetta'],
+ ['a_amil','ARIA o terapia con anticorpi anti-amiloide (lecanemab, donanemab…)']
+];
+const REL=[
+ ['r_isch','Ictus ischemico < 3 mesi','Rischio emorragico maggiore: pesare il tempo trascorso e l’estensione del precedente infarto.'],
+ ['r_ich','Pregressa emorragia intracranica','Rischio maggiore se angiopatia amiloide; minore se causa modificabile (ipertensione, coagulopatia).'],
+ ['r_trauma','Trauma maggiore non cranico < 14 giorni o chirurgia maggiore non neurochirurgica < 10 giorni','Consulenza chirurgica, valutare la sede.'],
+ ['r_gi','Sanguinamento gastrointestinale o genitourinario < 21 giorni','Consulenza specialistica: la fonte è stata trattata?'],
+ ['r_cardio','STEMI < 3 mesi, pericardite acuta o trombo in atrio/ventricolo sinistro','Cardiologo in urgenza; considerare il rischio di emopericardio. Se ictus e STEMI concomitanti, usare la dose per l’ictus.'],
+ ['r_onco','Neoplasia sistemica attiva','Oncologo: tipo, stadio, complicanze.'],
+ ['r_grav','Gravidanza o puerperio','Considerare se ictus moderato-grave; ginecologo in urgenza.'],
+ ['r_puntura','Puntura arteriosa in sede non comprimibile < 7 giorni','Sicurezza non nota.'],
+ ['r_lp','Rachicentesi < 7 giorni','Si può considerare caso per caso.'],
+ ['r_tc3m','Trauma cranico moderato-severo o neurochirurgia tra 14 giorni e 3 mesi','Si può considerare con il neurochirurgo.'],
+ ['r_dissint','Dissezione intracranica o malformazione vascolare non trattata','Sicurezza non nota.'],
+ ['r_frag','Disabilità o fragilità pre-esistente','Rapporto rischio/beneficio incerto.']
+];
+const BEN=[
+ ['b_dissez','Dissezione arteriosa cervicale extracranica (nota o sospetta)','Ragionevolmente sicura entro 4,5 h.'],
+ ['b_extra','Neoplasia extra-assiale (es. meningioma), aneurisma intracranico non rotto o moyamoya','Beneficio generalmente superiore al rischio.'],
+ ['b_angio','Ictus durante o subito dopo un’angiografia','Beneficio generalmente superiore al rischio.'],
+ ['b_remoto','Sanguinamento GI/GU remoto e stabile, IMA remoto o uso di sostanze ricreative','Beneficio generalmente superiore al rischio (per sanguinamento: sentire lo specialista).'],
+ ['b_falci','Anemia falciforme','IVT senza aumento di sICH o emorragie sistemiche (2a/B-NR).']
+];
+const CHECK=[
+ ['c_acc','Due accessi venosi'],['c_prel','Prelievi: emocromo, coagulazione, creatinina, troponina, gruppo'],['c_ecg','ECG (senza ritardare IVT/EVT)'],['c_tropo','Troponina (senza ritardare IVT/EVT)'],['c_o2','SpO₂ controllata (O₂ solo se ≤94%)'],['c_cons','Rischi/benefici discussi con paziente o familiari (se fattibile)'],['c_team','Équipe neurointerventistica attivata / trasferimento richiesto (se LVO)'],['c_su','Posto in stroke unit / terapia intensiva richiesto']
+];
+const SECTIONS=[
+ {id:'paz',short:'Tempi',title:'Paziente e tempi',sub:'Orari precisi: decidono la finestra terapeutica.',fields:[
+   {id:'pid',t:'text',l:'Identificativo (iniziali o n. pratica — facoltativo)',opt:true},
+   {id:'age',t:'num',l:'Età',u:'anni',step:'any'},
+   {id:'neonato',t:'yn',l:'Neonato (≤ 28 giorni di vita)?',show:()=>S.age!=null&&S.age<1},
+   {id:'peso',t:'num',l:'Peso',u:'kg',h:'Anche stimato: non ritardare il trattamento per pesare.'},
+   {id:'pesoStim',t:'yn',l:'Peso stimato (non misurato)?',neutral:true},
+   {id:'esordio',t:'sel',l:'Esordio dei sintomi',o:[['noto','Orario noto'],['wakeup','Al risveglio (wake-up)'],['ignoto','Ignoto (non al risveglio)']]},
+   {id:'lkw',t:'dt',l:()=>S.esordio==='wakeup'?'Ultimo visto bene = ora di addormentamento':'Ultimo visto bene (LKW)'},
+   {id:'risveglio',t:'dt',l:'Ora del risveglio con i sintomi',show:()=>S.esordio==='wakeup'},
+   {id:'riconosc',t:'dt',l:'Ora di riconoscimento dei sintomi',show:()=>S.esordio==='ignoto'},
+   {id:'testimone',t:'yn',l:'Orario confermato da un testimone?',neutral:true},
+   {id:'mrs',t:'sel',l:'mRS pre-ictale',o:MRS_OPTS}
+ ]},
+ {id:'clin',short:'NIHSS',title:'Esame neurologico',sub:'NIHSS item per item (oppure solo il totale) e giudizio di deficit disabilitante.',nihss:true,fields:[
+   {id:'nihssMan',t:'num',l:'NIHSS totale (solo se non compili gli item)',u:'/42',opt:true},
+   {id:'disab',t:'yn',l:'Deficit chiaramente disabilitante?',neutral:true,h:'Se il deficit persistesse, riuscirebbe a fare le ADL di base (lavarsi, vestirsi, camminare, toilette, mangiare) e a tornare al lavoro? Valutare deambulazione e deglutizione con paziente e familiari (Tab. 4, PRISMS).'},
+   {id:'cammina',t:'yn',l:'Riesce a camminare?',neutral:true},
+   {id:'deglut',t:'yn',l:'Deglutizione conservata?',neutral:true},
+   {id:'mimic',t:'yn',l:'Dubbio ictus vs mimic?',h:'In assenza di controindicazioni assolute il rischio emorragico in un mimic è molto basso (~0,5%).'},
+   {id:'crisi',t:'yn',l:'Crisi epilettica all’esordio?'},
+   {id:'crao',t:'yn',l:'Perdita visiva monoculare da sospetta occlusione dell’arteria centrale della retina (non arteritica)?'}
+ ]},
+ {id:'tc',short:'TC',title:'TC basale',sub:'TC senza mdc (o RM) entro ~25 min. Con deficit disabilitante entro 4,5 h basta questa per decidere la IVT.',fields:[
+   {id:'tc',t:'yn',l:'TC senza mdc (o RM) eseguita?',neutral:true},
+   {id:'emorragia',t:'yn',l:'Emorragia intracranica acuta?'},
+   {id:'ipod',t:'yn',l:'Ipodensità franca estesa?'},
+   {id:'precoci',t:'yn',l:'Segni precoci lievi-moderati o arteria iperdensa?',neutral:true,opt:true,h:'Non controindicano: rafforzano la decisione di IVT (1).'}
+ ]},
+ {id:'ctr',short:'Controindic.',title:'Controindicazioni IVT',sub:'Tab. 8 della LG. La coagulazione si inserisce in Parametri ed esami.',groups:[
+   {id:'g_abs',title:'Assolute',bulk:true,fields:ABS.map(a=>({id:a[0],t:'yn',l:a[1],h:a[2]}))},
+   {id:'g_farm',title:'Terapie in corso',fields:[
+     {id:'warf',t:'yn',l:'Warfarin o eparina recenti (o sospetta coagulopatia)?'},
+     {id:'doac',t:'yn',l:'DOAC assunto nelle ultime 48 h?'},
+     {id:'doacOra',t:'text',l:'DOAC: farmaco e ora ultima dose',show:()=>S.doac==='si'},
+     {id:'aa',t:'sel',l:'Antiaggreganti',o:[['nessuno','Nessuno'],['singolo','Singola antiaggregazione'],['doppio','Doppia antiaggregazione']]},
+     {id:'acei',t:'yn',l:'ACE-inibitori? (rischio di angioedema orolinguale)'}
+   ]},
+   {id:'g_rel',title:'Relative (decisione individuale)',bulk:true,fields:REL.map(a=>({id:a[0],t:'yn',l:a[1],h:a[2]}))},
+   {id:'g_ben',title:'Condizioni che non escludono la IVT (facoltativo)',collapsed:true,fields:BEN.map(a=>({id:a[0],t:'yn',l:a[1],h:a[2],opt:true}))}
+ ]},
+ {id:'par',short:'Parametri',title:'Parametri ed esami',sub:'Non attendere coagulazione ed emocromo se non c’è motivo di sospettare valori alterati.',fields:[
+   {id:'sbp',t:'num',l:'PA sistolica',u:'mmHg'},
+   {id:'dbp',t:'num',l:'PA diastolica',u:'mmHg'},
+   {id:'gli',t:'num',l:'Glicemia capillare',u:'mg/dL'},
+   {id:'gliPers',t:'yn',l:'Il deficit persiste dopo la correzione della glicemia?',neutral:true,show:()=>S.gli!=null&&(S.gli<50||S.gli>400)},
+   {id:'spo2',t:'num',l:'SpO₂',u:'%',opt:true},
+   {id:'plt',t:'num',l:'Piastrine',u:'×10³/µL',opt:true},
+   {id:'inr',t:'num',l:'INR',opt:true,step:'any'},
+   {id:'aptt',t:'num',l:'aPTT',u:'s',opt:true,step:'any'},
+   {id:'pt',t:'num',l:'PT',u:'s',opt:true,step:'any'}
+ ]},
+ {id:'vas',short:'Angio/perf.',title:'Imaging vascolare e avanzato',sub:'CTA intra/extracranica se sospetto LVO, senza attendere la creatinina. RM DWI-FLAIR solo per esordio incerto/wake-up.',fields:[
+   {id:'aspects',t:'num',l:'ASPECTS',u:'0–10'},
+   {id:'massa',t:'yn',l:'Effetto massa?'},
+   {id:'occ',t:'sel',l:'Sede di occlusione (CTA/MRA)',o:OCC_OPTS},
+   {id:'pcaspects',t:'num',l:'PC-ASPECTS',u:'0–10',show:()=>S.occ==='basilare'},
+   {id:'evtEseg',t:'yn',l:'EVT eseguibile in tempi utili (in sede o con trasferimento)?',neutral:true},
+   {id:'rmDisp',t:'yn',l:'RM (DWI-FLAIR) eseguibile in urgenza?',neutral:true,opt:true,show:()=>S.esordio==='wakeup'||S.esordio==='ignoto',h:'Serve solo per l’esordio incerto/wake-up oltre 4,5 h dall’LKW.'},
+   {id:'dwiflair',t:'yn',l:'RM: mismatch DWI-FLAIR (DWI positiva, FLAIR senza alterazione marcata)?',neutral:true,opt:true,show:()=>(S.esordio==='wakeup'||S.esordio==='ignoto')&&S.rmDisp!=='no'},
+   {id:'dwi13',t:'yn',l:'RM: lesione DWI < 1/3 del territorio ACM?',neutral:true,opt:true,show:()=>(S.esordio==='wakeup'||S.esordio==='ignoto')&&S.rmDisp!=='no'},
+   {id:'penombra',t:'yn',l:'Tessuto salvabile all’imaging (giudizio)?',neutral:true,opt:true,show:()=>S.age!=null&&S.age<18,h:'Solo per la EVT pediatrica a 6–24 h.'},
+   {id:'mb',t:'sel',l:'Microbleed',o:[['nonnoti','Non noti (non fare la RM per cercarli)'],['0','Nessuno alla RM'],['1-10','1–10 già noti'],['>10','Più di 10 già noti']]}
+ ]},
+ {id:'chk',short:'Checklist',title:'Checklist operativa',sub:'Da spuntare man mano.',checks:true,fields:CHECK.map(c=>({id:c[0],t:'chk',l:c[1]})).concat([{id:'note',t:'area',l:'Note libere (consenso, contatti dei familiari, orari dei farmaci…)',opt:true}])}
+];
+SECTIONS.forEach(s=>{if(s.groups)s.fields=s.groups.flatMap(g=>g.fields)});
+const ALLF={};SECTIONS.forEach(s=>s.fields.forEach(f=>{f.sec=s.id;ALLF[f.id]=f}));
+
+/*LOGIC START*/
+const H=ms=>ms/3.6e6;
+function dt(v){if(!v)return null;const d=new Date(v);return isNaN(d)?null:d}
+function nihssTotal(){
+  const vals=NIHSS.map(n=>S[n[0]]);const filled=vals.filter(v=>v!=null).length;
+  if(filled===NIHSS.length)return {tot:vals.reduce((a,b)=>a+b,0),src:'item',filled};
+  if(S.nihssMan!=null)return {tot:S.nihssMan,src:'manuale',filled};
+  return {tot:null,src:filled?'parziale':'',filled,partial:vals.reduce((a,b)=>a+(b||0),0)};
+}
+function disablingFlags(){
+  const f=[];
+  if(S.n3>=2)f.push('emianopsia completa (item 3 ≥2)');
+  if(S.n9>=2)f.push('afasia severa (item 9 ≥2)');
+  if(S.n11>=2)f.push('neglect severo (item 11 ≥2)');
+  if(['n5a','n5b','n6a','n6b'].some(k=>S[k]>=2))f.push('deficit motorio che non regge l’antigravità (item motori ≥2)');
+  if(S.cammina==='no')f.push('non riesce a camminare');
+  if(S.deglut==='no')f.push('deglutizione compromessa');
+  return f;
+}
+function computeCtx(now){
+  const c={now:now||new Date()};
+  const lkw=dt(S.lkw),ris=dt(S.risveglio),ric=dt(S.riconosc);
+  c.tLKW=lkw?H(c.now-lkw):null;
+  c.warn=[];
+  if(lkw&&lkw>c.now)c.warn.push('L’LKW è nel futuro: controlla data e ora.');
+  if(S.esordio==='wakeup'){
+    if(lkw&&ris){if(ris<lkw)c.warn.push('Il risveglio precede l’addormentamento: controlla gli orari.');c.mid=new Date((+lkw + +ris)/2);c.tMid=H(c.now-c.mid);}
+    c.tRec=ris?H(c.now-ris):null;
+  }else if(S.esordio==='ignoto'){c.tRec=ric?H(c.now-ric):null;}
+  else c.tRec=c.tLKW;
+  c.tExt=S.esordio==='wakeup'?(c.tMid??null):c.tLKW;
+  if(S.core!=null&&S.ipoperf!=null){
+    c.ratio=S.core>0?S.ipoperf/S.core:Infinity;c.diff=S.ipoperf-S.core;
+    c.salv=(c.ratio>1.2&&c.diff>10&&S.core<70);c.salvSrc='volumi (EXTEND: rapporto >1,2, differenza >10 mL, core <70 mL)';
+  }else if(S.penombra){c.salv=S.penombra==='si';c.salvSrc='giudizio/software';}
+  else c.salv=null;
+  c.nih=nihssTotal();
+  c.ped=S.age!=null&&S.age<18;
+  return c;
+}
+function R(){return {level:null,title:'',cor:'',why:[],contra:[],missing:[],cautions:[],relative:[],notes:[],provisional:false}}
+const POS=['indicated','grey','case'];
+function plt(){if(S.plt==null)return null;return S.plt>1000?S.plt/1000:S.plt}
+const LVO_IVT=['ica','m1','m2dom','m2nondom'];
+
+function evalEVT(c){
+  const r=R();const occ=S.occ;const t=c.tLKW;const N=c.nih.tot;const ped=c.ped;
+  if(S.emorragia==='si'){r.level='contra';r.title='Non indicata';r.why.push('Emorragia intracranica all’imaging: non è un ictus ischemico da trattare con EVT.');return r;}
+  if(!occ||occ==='nv'){r.level='incomplete';r.title='Dati incompleti';r.missing.push('Sede di occlusione: CTA o MRA intra/extracranica il prima possibile (1/A)');return r;}
+  if(occ==='nessuna'){r.level='notrec';r.title='Non indicata';r.why.push('Nessuna occlusione di grosso vaso.');return r;}
+  if(MEVO.includes(occ)){r.level='notrec';r.title='Non raccomandata';r.cor='3: No Benefit (A)';r.why.push('Occlusione di vaso medio o distale (M2 non dominante/codominante, M3, ACA, ACP): EVT non raccomandata (ESCAPE-MeVO, DISTAL).');return r;}
+  const need=[];
+  if(t==null)need.push(S.esordio==='wakeup'?'Ora di addormentamento (LKW)':'Ultimo visto bene (LKW)');
+  if(S.age==null)need.push('Età');
+  if(ped){
+    if(need.length){r.level='incomplete';r.title='Dati incompleti';r.missing.push(...need);return r;}
+    if(S.neonato==='si'){r.level='nodata';r.title='Nessuna raccomandazione';r.why.push('Neonati (≤28 giorni): dati insufficienti per raccomandazioni sulla EVT.');return r;}
+    if(S.age<1&&!S.neonato){r.level='incomplete';r.title='Dati incompleti';r.missing.push('Neonato ≤28 giorni? (sì/no)');return r;}
+    if(S.age>=6){
+      if(t<=6){r.level='indicated';r.title='Indicata';r.cor='2a/B-NR';r.why.push('Età ≥6 anni con LVO entro 6 h: EVT da neurointerventisti esperti.');}
+      else if(t<=24){
+        if(c.salv===true){r.level='indicated';r.title='Indicata';r.cor='2a/B-NR';r.why.push('Età ≥6 anni con LVO a 6–24 h e tessuto salvabile.');}
+        else if(c.salv===null){r.level='incomplete';r.title='Dati incompleti';r.missing.push('Tessuto salvabile all’imaging (perfusione o giudizio)');return r;}
+        else{r.level='nodata';r.title='Nessuna raccomandazione';r.why.push('6–24 h senza tessuto salvabile.');return r;}
+      }else{r.level='nodata';r.title='Nessuna raccomandazione';r.why.push('Oltre 24 h: nessuna raccomandazione pediatrica.');return r;}
+    }else{
+      if(t<=24&&c.salv===true){r.level='grey';r.title='Zona grigia';r.cor='2b/B-NR';r.why.push('28 giorni–6 anni con LVO entro 24 h e tessuto salvabile: EVT da operatori con esperienza pediatrica.');}
+      else if(t<=24&&c.salv===null){r.level='incomplete';r.title='Dati incompleti';r.missing.push('Tessuto salvabile all’imaging');return r;}
+      else{r.level='nodata';r.title='Nessuna raccomandazione';r.why.push(t>24?'Oltre 24 h.':'Senza tessuto salvabile.');return r;}
+    }
+    r.notes.push('Pediatria: RM/MRA di encefalo e vasi in emergenza; TC/CTA se la RM non è disponibile entro 25 min (2a).');
+    return r;
+  }
+  // adults
+  if(N==null)need.push('NIHSS');
+  if(S.mrs==null)need.push('mRS pre-ictale');
+  const ant=(occ==='ica'||occ==='m1'||occ==='m2dom');
+  if(ant&&S.aspects==null)need.push('ASPECTS');
+  if(occ==='basilare'&&S.pcaspects==null)need.push('PC-ASPECTS');
+  if(need.length){r.level='incomplete';r.title='Dati incompleti';r.missing.push(...need);return r;}
+  const mrs=+S.mrs,A=S.aspects;
+  const nod=(msg)=>{r.level='nodata';r.title='Nessuna raccomandazione';r.why.push(msg);return r;};
+  const pos=(lv,cor,msg)=>{r.level=lv;r.title=lv==='indicated'?'Indicata':'Zona grigia';r.cor=cor;r.why.push(msg);};
+  if(occ==='ica'||occ==='m1'){
+    const v=occ==='ica'?'ICA':'M1';
+    if(t>24)return nod('Oltre 24 h dall’LKW: dati insufficienti.');
+    if(N<6)return nod('NIHSS <6: fuori dai criteri della LG per la EVT.');
+    if(mrs>4)return nod('mRS pre-ictale >4: dati insufficienti.');
+    if(t<=6){
+      if(A>=3&&mrs<=1)pos('indicated','1',`${v}, 0–6 h, ASPECTS ${A} (3–10), NIHSS ${N} (≥6), mRS ${mrs} (0–1).`);
+      else if(A>=6&&mrs===2)pos('indicated','2a',`${v}, 0–6 h, ASPECTS ${A} (≥6), NIHSS ${N}, mRS 2.`);
+      else if(A>=6&&mrs>=3)pos('grey','2b',`${v}, 0–6 h, ASPECTS ${A} (≥6), NIHSS ${N}, mRS ${mrs} (3–4).`);
+      else if(A<=2){
+        if(mrs>=2)return nod('ASPECTS 0–2 con mRS ≥2: dati insufficienti.');
+        if(S.age<80&&S.massa==='no')pos('indicated','2a',`${v}, 0–6 h, ASPECTS ${A} (0–2), età <80, NIHSS ${N}, mRS ${mrs}, senza effetto massa.`);
+        else if(!S.massa){r.level='incomplete';r.title='Dati incompleti';r.missing.push('Effetto massa (sì/no) — richiesto con ASPECTS 0–2');return r;}
+        else return nod(`ASPECTS 0–2 con ${S.age>=80?'età ≥80':'effetto massa'}: fuori dai criteri della LG.`);
+      }
+      else return nod('ASPECTS 3–5 con mRS ≥2 entro 6 h: dati insufficienti.');
+    }else{
+      if(mrs>=2)return nod('6–24 h con mRS ≥2: dati insufficienti.');
+      if(A>=6)pos('indicated','1',`${v}, 6–24 h, ASPECTS ${A} (≥6), NIHSS ${N}, mRS ${mrs}.`);
+      else if(A>=3){
+        if(!S.massa){r.level='incomplete';r.title='Dati incompleti';r.missing.push('Effetto massa (sì/no) — richiesto con ASPECTS 3–5 oltre 6 h');return r;}
+        if(S.age<80&&S.massa==='no')pos('indicated','1',`${v}, 6–24 h, ASPECTS ${A} (3–5), età <80, NIHSS ${N}, mRS ${mrs}, senza effetto massa.`);
+        else return nod(`ASPECTS 3–5 oltre 6 h con ${S.age>=80?'età ≥80':'effetto massa'}: fuori dai criteri della LG.`);
+      }
+      else return nod('ASPECTS 0–2 oltre 6 h: nessuna raccomandazione.');
+    }
+    if(A<=5){
+      r.notes.push('Large core: indipendenza funzionale in circa il 19,5% dei trattati (7,5% con sola terapia medica, NNT ~8): discuterne con la famiglia.');
+      if(A<=2)r.notes.push('Generalizzabilità limitata (ASPECTS 0–2): >80 anni, tortuosità dei vasi, crisi all’esordio che falsano l’NIHSS, sospetta stenosi intracranica, aspettativa di vita <6 mesi.');
+      else if(t>6)r.notes.push('Generalizzabilità limitata (large core 6–24 h): >80 anni, insufficienza renale, PA refrattaria ≥185/110, comorbidità che confondono l’esame, aspettativa di vita <3 mesi.');
+      if(S.crisi==='si')r.notes.push('Crisi all’esordio: possono falsare l’NIHSS.');
+    }
+  }else if(occ==='m2dom'){
+    if(t>6)return nod('M2 dominante oltre 6 h: dati insufficienti.');
+    if(A>=6&&N>=6&&mrs<=1)pos('indicated','2a','M2 prossimale dominante, 0–6 h, ASPECTS ≥6, NIHSS ≥6, mRS 0–1 (beneficio incerto).');
+    else return nod('M2 dominante fuori dai criteri (richiesti ASPECTS ≥6, NIHSS ≥6, mRS 0–1).');
+  }else if(occ==='basilare'){
+    const P=S.pcaspects;
+    if(t>24)return nod('Basilare oltre 24 h: dati insufficienti.');
+    if(mrs>=2)return nod('Basilare con mRS ≥2: dati insufficienti.');
+    if(P<6)return nod('PC-ASPECTS <6: fuori dai criteri della LG.');
+    if(N>=10)pos('indicated','1/A',`Basilare, 0–24 h, PC-ASPECTS ${P} (≥6), NIHSS ${N} (≥10), mRS ${mrs}.`);
+    else if(N>=6)pos('grey','2b',`Basilare, 0–24 h, PC-ASPECTS ${P}, NIHSS ${N} (6–9), mRS ${mrs}.`);
+    else return nod('Basilare con NIHSS <6: fuori dai criteri della LG.');
+  }
+  if(POS.includes(r.level)){
+    r.notes.push('Attivare subito l’équipe interventistica o il trasferimento. Obiettivo eTICI 2b–3 il prima possibile (1/A).');
+    if(S.evtEseg==='no')r.cautions.push('Indicata ma segnalata come non eseguibile in tempi utili: valutare il trasferimento.');
+  }
+  return r;
+}
+
+function ivtBase(c,r,evt){
+  const dis=S.disab;const ped=c.ped;
+  const set=(lv,title,cor,msg)=>{r.level=lv;r.title=title;r.cor=cor;if(msg)r.why.push(msg);return true;};
+  if(S.age==null){r.missing.push('Età');return false;}
+  if(ped){
+    if(S.neonato==='si')return set('nodata','Nessuna raccomandazione','','Neonati (≤28 giorni): nessuna raccomandazione sulla IVT.');
+    if(S.age<1&&!S.neonato){r.missing.push('Neonato ≤28 giorni? (sì/no)');return false;}
+    if(c.tLKW==null){r.missing.push('Ultimo visto bene (LKW)');return false;}
+    if(c.tLKW>4.5)return set('nodata','Nessuna raccomandazione','','Età pediatrica oltre 4,5 h: nessuna raccomandazione.');
+    if(dis==='no')return set('notrec','Non indicata','','Deficit non disabilitante.');
+    if(!dis){r.missing.push('Deficit disabilitante (sì/no)');return false;}
+    set('grey','Zona grigia','2b/C-LD','28 giorni–18 anni, ictus ischemico confermato, deficit disabilitante, entro 4,5 h: alteplase sicuro, efficacia incerta.');
+    r.notes.push('Dosaggio pediatrico non stabilito; tenecteplase non studiato in età pediatrica.');
+    r.notes.push('Confermare l’ictus con RM/MRA in emergenza (TC/CTA se la RM non è disponibile entro 25 min, 2a).');
+    return true;
+  }
+  if(S.crao==='si'){
+    if(c.tLKW==null){r.missing.push('Ultimo visto bene (LKW)');return false;}
+    if(c.tLKW<=4.5){set('grey','Zona grigia','2b/C-LD','Occlusione dell’arteria centrale della retina non arteritica con perdita visiva disabilitante entro 4,5 h: utilità incerta.');
+      r.notes.push('Prerequisiti: valutazione oculistica (difetto pupillare afferente; fondo dell’occhio per escludere emorragia vitreale o distacco di retina), VES per escludere l’arterite a cellule giganti, decisione condivisa.');return true;}
+    return set('notrec','Non indicata','','Occlusione dell’arteria centrale della retina oltre 4,5 h.');
+  }
+  if(!S.esordio){r.missing.push('Tipo di esordio (noto / wake-up / ignoto)');return false;}
+  if(c.tLKW==null){r.missing.push(S.esordio==='wakeup'?'Ora di addormentamento (LKW)':'Ultimo visto bene (LKW)');return false;}
+  if(c.tLKW<=4.5){
+    if(dis==='si')return set('indicated','Indicata','1/A','Entro 4,5 h dall’LKW con deficit disabilitante (qualunque NIHSS). Basta la TC senza mdc: non attendere CTA/CTP.');
+    if(dis==='no'){set('notrec','Non raccomandata','3: No Benefit (B-R)','Deficit non disabilitante entro 4,5 h: IVT non superiore alla DAPT (PRISMS, ARAMIS, TEMPO-2).');r.notes.push('Valutare DAPT se NIHSS ≤3 o ABCD² ≥4 entro 24 h (1), oppure singolo antiaggregante.');return true;}
+    r.missing.push('Deficit disabilitante (sì/no)');return false;
+  }
+  if(dis==='no')return set('notrec','Non indicata','','Oltre 4,5 h con deficit non disabilitante.');
+  if(!dis){r.missing.push('Deficit disabilitante (sì/no)');return false;}
+  const unk=S.esordio==='wakeup'||S.esordio==='ignoto';
+  const evtCand=evt&&POS.includes(evt.level)&&/^(1|2a)/.test(evt.cor)&&S.evtEseg!=='no';
+  const LOC='Protocollo locale (Trento): la IVT in finestra estesa con perfusione (LG 2a, EXTEND) non è ancora attiva.';
+  if(!unk){set('notrec','Non indicata','','Esordio noto oltre 4,5 h dall’LKW.');r.notes.push(LOC);return true;}
+  if(c.tRec==null){r.missing.push(S.esordio==='wakeup'?'Ora del risveglio':'Ora di riconoscimento dei sintomi');return false;}
+  if(c.tRec>4.5){set('notrec','Non indicata','',`Esordio incerto, ${fmtH(c.tRec)} dal ${S.esordio==='wakeup'?'risveglio':'riconoscimento'}: oltre 4,5 h anche dal riconoscimento.`);r.notes.push(LOC);return true;}
+  if(S.dwiflair==='si'&&S.dwi13==='si')return set('indicated','Indicata','2a/B-R','Esordio incerto/wake-up, entro 4,5 h dal riconoscimento, mismatch DWI-FLAIR con DWI <1/3 del territorio ACM (WAKE-UP).');
+  if(S.dwiflair==='no')return set('notrec','Non indicata','','RM senza mismatch DWI-FLAIR.');
+  if(S.dwi13==='no')return set('notrec','Non indicata','','Lesione DWI ≥1/3 del territorio ACM.');
+  if(evtCand){set('notrec','Non indicata','','Candidato a EVT oltre 4,5 h dall’LKW: procedere direttamente con la EVT, senza attendere la RM.');r.notes.push('Se l’RM con mismatch DWI-FLAIR fosse già disponibile, la IVT entro 4,5 h dal riconoscimento resta un’opzione 2a.');return true;}
+  if(S.rmDisp==='no'){set('notrec','Non indicata','','Esordio incerto oltre 4,5 h dall’LKW e RM non disponibile.');r.notes.push(LOC);return true;}
+  r.missing.push('RM DWI-FLAIR: mismatch e lesione DWI <1/3 ACM (opzione 2a entro 4,5 h dal riconoscimento). Se non eseguibile, rispondi No a “RM eseguibile in urgenza”.');
+  return false;
+}
+
+function evalIVT(c,evt){
+  const r=R();
+  if(S.emorragia==='si')r.contra.push('Emorragia intracranica acuta all’imaging');
+  if(S.ipod==='si')r.contra.push('Ipodensità franca estesa responsabile dei sintomi');
+  ABS.forEach(a=>{if(S[a[0]]==='si')r.contra.push(a[1])});
+  const p=plt();
+  if(p!=null&&p<100)r.contra.push(`Piastrine ${p}×10³/µL (<100.000)`);
+  if(S.inr!=null&&S.inr>1.7)r.contra.push(`INR ${String(S.inr).replace('.',',')} (>1,7)`);
+  if(S.aptt!=null&&S.aptt>40)r.contra.push(`aPTT ${S.aptt} s (>40)`);
+  if(S.pt!=null&&S.pt>15)r.contra.push(`PT ${S.pt} s (>15)`);
+  if(r.contra.length){r.level='contra';r.title='Controindicata';r.cor='Tab. 8 — assoluta';return r;}
+  // safety checks still missing
+  if(S.tc!=='si')r.missing.push('TC senza mdc o RM eseguita');
+  else{if(!S.emorragia)r.missing.push('Emorragia all’imaging (sì/no)');if(!S.ipod)r.missing.push('Ipodensità franca estesa (sì/no)');}
+  const am=ABS.filter(a=>!S[a[0]]);
+  if(am.length)r.missing.push(`Controindicazioni assolute: ${am.length} di ${ABS.length} ancora da chiedere`);
+  const labsIn=[S.plt,S.inr,S.aptt,S.pt].some(v=>v!=null);
+  if(!S.warf)r.missing.push('Warfarin/eparina recenti o sospetta coagulopatia (sì/no)');
+  else if(S.warf==='si'&&(S.inr==null||S.aptt==null||p==null))r.missing.push('Warfarin/eparina recenti: attendere INR, aPTT e piastrine prima di iniziare');
+  if(S.gli==null)r.missing.push('Glicemia (da misurare prima della IVT, 1/B-NR)');
+  const ok=ivtBase(c,r,evt);
+  if(!ok||!r.level){r.level='incomplete';r.title='Dati incompleti';return r;}
+  if(POS.includes(r.level)){
+    if(S.gli!=null&&(S.gli<50||S.gli>400)){
+      if(S.gliPers==='si')r.notes.push('Deficit disabilitante persistente dopo correzione della glicemia: IVT indicata (1/C-LD).');
+      else r.cautions.push(`Glicemia ${S.gli} mg/dL: correggere e rivalutare (può mimare un ictus, 1/B-NR). Se il deficit persiste, IVT (1/C-LD).`);
+    }
+    if(S.sbp==null||S.dbp==null)r.missing.push('Pressione arteriosa');
+    else if(S.sbp>=185||S.dbp>=110)r.cautions.push(`PA ${S.sbp}/${S.dbp}: portarla sotto 185/110 prima di iniziare (1/B-NR). Se non resta sotto, non somministrare il trombolitico.`);
+    REL.forEach(a=>{if(S[a[0]]==='si')r.relative.push(a[1]+' — '+a[2])});
+    if(S.doac==='si')r.relative.push('DOAC nelle ultime 48 h — sicurezza non nota: ora dell’ultima dose, funzione renale, gravità, disponibilità di EVT, antidoti e dosaggi specifici (anti-Xa, tempo di trombina). Documentare tutto.'+(S.doacOra?` [${S.doacOra}]`:''));
+    const rm=REL.filter(a=>!S[a[0]]).length+(S.doac?0:1);
+    if(rm)r.missing.push(`Controindicazioni relative: ${rm} di ${REL.length+1} ancora da chiedere`);
+    if(S.mb==='>10'){if(r.level==='indicated'){r.level='grey';r.title='Zona grigia';}r.why.push('Più di 10 microbleed già noti: utilità incerta, possibile aumento di sICH (2b/B-NR).');r.cor=r.cor+' → 2b';}
+    if(r.relative.length){r.level='case';r.title='Valutare caso per caso';}
+  }
+  if(S.mb==='1-10')r.notes.push('1–10 microbleed già noti: IVT ragionevole (2a/B-NR).');
+  if(S.mb==='nonnoti')r.notes.push('Microbleed non noti: non fare la RM per cercarli, trattare (1/B-NR).');
+  if(S.aa==='singolo'||S.aa==='doppio')r.notes.push(`${S.aa==='singolo'?'Singola':'Doppia'} antiaggregazione: non è controindicazione (1/B-NR).`);
+  if(S.precoci==='si')r.notes.push('Segni precoci lievi-moderati / arteria iperdensa: rafforzano la decisione (1).');
+  BEN.forEach(b=>{if(S[b[0]]==='si')r.notes.push(b[1]+': '+b[2])});
+  if(S.mimic==='si')r.notes.push('Dubbio mimic: senza controindicazioni assolute il rischio è basso e il beneficio verosimilmente prevale.');
+  if(S.acei==='si'&&POS.includes(r.level))r.notes.push('ACE-inibitori: rischio maggiore di angioedema orolinguale, sorvegliare lingua, labbra e orofaringe.');
+  if(POS.includes(r.level)&&!S.plt&&!S.inr&&S.warf==='no')r.notes.push('Senza warfarin/eparina recenti si può iniziare prima dei risultati di coagulazione e piastrine e sospendere se alterati (2a/B-NR).');
+  const PEND=['emorragia','ipod','warf','doac','gli','sbp','dbp',...ABS.map(a=>a[0]),...REL.map(a=>a[0])];
+  r.pending=PEND.filter(id=>S[id]==null).length+(S.tc!=='si'?1:0)+(S.warf==='si'&&(S.inr==null||S.aptt==null||plt()==null)?1:0);
+  if(r.missing.length&&POS.includes(r.level))r.provisional=true;
+  return r;
+}
+function dose(c){
+  if(S.peso==null)return null;const w=S.peso;
+  let tnk=w<60?15:w<70?17.5:w<80?20:w<90?22.5:25;
+  const alt=Math.min(90,Math.round(w*0.9*10)/10);
+  return {tnk,tnkMl:tnk/5,alt,bolo:Math.round(alt*0.1*10)/10,inf:Math.round(alt*0.9*10)/10,ped:c.ped};
+}
+function evaluateAll(now){
+  const c=computeCtx(now);const evt=evalEVT(c);const ivt=evalIVT(c,evt);
+  if(POS.includes(evt.level)){
+    if(POS.includes(ivt.level))evt.notes.unshift('Eleggibile anche a IVT: fare la IVT il prima possibile, senza osservare la risposta prima della EVT (bridging, 1/A).');
+    else if(S.sbp!=null&&(S.sbp>185||S.dbp>110))evt.cautions.push(`PA ${S.sbp}/${S.dbp}: se EVT senza IVT, mantenere ≤185/110 (2a).`);
+    if(S.sbp==null||S.dbp==null)evt.missing.push('Pressione arteriosa'+(POS.includes(ivt.level)?'':' (≤185/110 se EVT senza IVT)'));
+  }
+  return {c,ivt,evt,dose:dose(c)};
+}
+function barState(r,kind){
+  if(r.level==='contra'||r.level==='notrec')return {cls:'red',txt:r.title};
+  if(r.level==='grey')return {cls:'violet',txt:'Zona grigia (2b)'};
+  if(r.level==='case')return {cls:'yellow',txt:'Caso per caso'};
+  if(r.level==='indicated'){
+    const n=kind==='ivt'?r.pending:r.missing.length;
+    if(n>0)return {cls:'lgreen',txt:'Indicata · mancano '+n,n};
+    if(r.cautions.length)return {cls:'lgreen',txt:'Indicata · prima di procedere'};
+    return {cls:'green',txt:'Indicata'};
+  }
+  return {cls:'grey',txt:r.level==='nodata'?r.title:'Dati incompleti'};
+}
+function fmtH(h){if(h==null)return '—';const neg=h<0;h=Math.abs(h);const hh=Math.floor(h),mm=Math.round((h-hh)*60);return (neg?'−':'')+hh+' h '+String(mm===60?0:mm).padStart(2,'0')+' min';}
+/*LOGIC END*/
+
+/* ================= UI ================= */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function lab(f){return typeof f.l==='function'?f.l():f.l}
+function isAnswered(f){const v=S[f.id];if(f.t==='chk')return !!v;return v!=null&&v!==''}
+function nowLocal(){const d=new Date();d.setSeconds(0,0);const o=d.getTimezoneOffset();return new Date(d-o*60000).toISOString().slice(0,16)}
+
+function fieldHTML(f){
+  let ctl='';
+  if(f.t==='yn')ctl=`<div class="seg ${f.neutral?'neutral':''}" data-yn="${f.id}"><button type="button" data-v="si" class="si">Sì</button><button type="button" data-v="no" class="no">No</button></div>`;
+  else if(f.t==='num')ctl=`<span><input type="number" inputmode="decimal" data-num="${f.id}" step="${f.step||'1'}">${f.u?`<span class="unit">${f.u}</span>`:''}</span>`;
+  else if(f.t==='text')ctl=`<input type="text" data-txt="${f.id}">`;
+  else if(f.t==='sel')ctl=`<select data-sel="${f.id}"><option value="">— scegli —</option>${f.o.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>`;
+  else if(f.t==='dt')ctl=`<span class="dtwrap"><input type="datetime-local" data-dt="${f.id}"><button type="button" class="btn small" data-nowfor="${f.id}">Adesso</button></span>`;
+  if(f.t==='chk')return `<label class="chk" data-f="${f.id}"><input type="checkbox" data-chk="${f.id}"><span>${esc(f.l)}</span></label>`;
+  if(f.t==='area')return `<div class="f wide" data-f="${f.id}"><div class="lab">${esc(f.l)}</div><textarea data-txt="${f.id}"></textarea></div>`;
+  return `<div class="f" data-f="${f.id}"><div class="lab" data-lab="${f.id}">${esc(lab(f))}</div>${ctl}${f.h?`<div class="hint">${esc(f.h)}</div>`:''}</div>`;
+}
+function nihssHTML(){
+  return `<div class="grouphead"><b>NIHSS</b><button type="button" class="btn small" id="nihZero">Item non compilati = 0</button></div>`+
+  NIHSS.map(n=>{const d=NIH_D[n[0]];return `<div class="nih"><div class="lab"><b>${esc(n[1])}</b>${d.h?`<div class="hint">${esc(d.h)}</div>`:''}</div><div class="nopts" data-score="${n[0]}">${d.o.map((t,i)=>`<button type="button" data-v="${i}"><span class="sc">${i}</span><span>${esc(t)}</span></button>`).join('')}</div></div>`}).join('')+
+  `<div class="nihtot"><span>Totale: <span class="big" id="nihTot">—</span></span><span class="unit" id="nihSrc"></span></div><div id="nihFlags"></div>`;
+}
+function buildForm(){
+  const bulkBtn=id=>`<button type="button" class="btn small" data-bulkno="${id}">Tutte “No” (dopo averle chieste)</button>`;
+  const grpHTML=g=>g.collapsed?`<details class="grp"><summary>${esc(g.title)}</summary>${g.fields.map(fieldHTML).join('')}</details>`:`<div class="grp"><div class="grouphead"><h3>${esc(g.title)}</h3>${g.bulk?bulkBtn(g.id):''}</div>${g.fields.map(fieldHTML).join('')}</div>`;
+  $('#form').innerHTML=SECTIONS.map(s=>`<section class="card" id="sec-${s.id}"><div class="grouphead"><h2>${esc(s.title)}</h2></div><p class="sub">${esc(s.sub||'')}</p>${s.id==='vas'?'<div id="calcPerf"></div>':''}${s.nihss?nihssHTML():''}${s.groups?s.groups.map(grpHTML).join(''):s.fields.map(fieldHTML).join('')}${s.id==='paz'?'<div id="calcTimes"></div>':''}</section>`).join('')+
+  `<section class="card report" id="sec-rep"><h2>Riepilogo finale</h2><p class="sub">Foglio riassuntivo con tutte le risposte, gli orari e la decisione proposta.</p><div class="exports"><button class="btn primary" id="xPdf">Scarica PDF</button><button class="btn primary" id="xXls">Scarica Excel</button><button class="btn" id="xCopy">Copia testo (per la cartella)</button><button class="btn" id="xReset">Nuovo paziente</button></div><div class="msg" id="xMsg"></div><div id="repBody"></div></section>`;
+  $('#nav').innerHTML=SECTIONS.map(s=>`<a href="#sec-${s.id}" data-nav="${s.id}"><span>${esc(s.short)}</span><span class="cnt" data-cnt="${s.id}"></span></a>`).join('')+`<a class="plain" href="#panel"><span>Esito</span><span class="cnt">IVT / EVT</span></a><a class="plain" href="#sec-rep"><span>Riepilogo</span><span class="cnt">export</span></a>`;
+  $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
+  $('#bbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
+  bind();
+}
+function setv(id,v){if(v===''||v==null||(typeof v==='number'&&isNaN(v)))delete S[id];else S[id]=v;refresh();}
+function bind(){
+  const F=$('#form');
+  F.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const yn=b.parentElement.dataset.yn,sc=b.parentElement.dataset.score;
+    if(yn){setv(yn,S[yn]===b.dataset.v?null:b.dataset.v);return}
+    if(sc){const v=+b.dataset.v;setv(sc,S[sc]===v?null:v);return}
+    if(b.dataset.nowfor){const id=b.dataset.nowfor;const v=nowLocal();F.querySelector(`[data-dt="${id}"]`).value=v;setv(id,v);return}
+    if(b.dataset.bulkno){const s=SECTIONS.flatMap(x=>x.groups||[]).find(x=>x.id===b.dataset.bulkno);s.fields.forEach(f=>{if(f.t==='yn'&&!S[f.id])S[f.id]='no'});refresh();return}
+    if(b.id==='nihZero'){NIHSS.forEach(n=>{if(S[n[0]]==null)S[n[0]]=0});refresh();return}
+    if(b.id==='xPdf')return exportPdf();
+    if(b.id==='xXls')return exportXls();
+    if(b.id==='xCopy')return copyText();
+    if(b.id==='xReset')return confirmBox('Cancellare tutti i dati e iniziare un nuovo paziente?',resetAll);
+  });
+  F.addEventListener('input',e=>{
+    const t=e.target;
+    if(t.dataset.num){const v=t.value.trim()===''?null:parseFloat(t.value.replace(',','.'));setv(t.dataset.num,v)}
+    else if(t.dataset.txt)setv(t.dataset.txt,t.value);
+    else if(t.dataset.dt)setv(t.dataset.dt,t.value);
+  });
+  F.addEventListener('change',e=>{
+    const t=e.target;
+    if(t.dataset.sel)setv(t.dataset.sel,t.value);
+    if(t.dataset.chk)setv(t.dataset.chk,t.checked?true:null);
+  });
+}
+function syncControls(){
+  document.querySelectorAll('[data-yn]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S[g.dataset.yn]===b.dataset.v)));
+  document.querySelectorAll('[data-score]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',S[g.dataset.score]===+b.dataset.v)));
+  document.querySelectorAll('[data-sel]').forEach(s=>{if(s.value!==(S[s.dataset.sel]??''))s.value=S[s.dataset.sel]??''});
+  document.querySelectorAll('[data-chk]').forEach(s=>s.checked=!!S[s.dataset.chk]);
+  document.querySelectorAll('[data-num],[data-txt],[data-dt]').forEach(i=>{const id=i.dataset.num||i.dataset.txt||i.dataset.dt;if(document.activeElement!==i){const v=S[id]??'';if(String(i.value)!==String(v))i.value=v;}});
+}
+function visible(f){return !f.show||f.show()}
+let LAST=null;const PREV={};
+function refresh(){
+  syncControls();
+  Object.values(ALLF).forEach(f=>{
+    const el=document.querySelector(`[data-f="${f.id}"]`);if(!el)return;
+    const vis=visible(f);el.classList.toggle('hidden',!vis);
+    if(!vis&&S[f.id]!=null&&f.t!=='chk'){delete S[f.id]}
+    if(f.t!=='chk'&&f.t!=='area'){el.classList.toggle('answered',isAnswered(f));el.classList.toggle('unanswered',!isAnswered(f)&&!f.opt);}
+    const l=document.querySelector(`[data-lab="${f.id}"]`);if(l&&typeof f.l==='function')l.textContent=f.l();
+  });
+  SECTIONS.forEach(s=>{
+    const fs=s.fields.filter(f=>visible(f)&&(!f.opt||s.checks||s.optSec)&&f.t!=='area');
+    const n=fs.filter(isAnswered).length;const el=document.querySelector(`[data-cnt="${s.id}"]`);
+    let tot=fs.length,nn=n;if(s.nihss){tot+=NIHSS.length;nn+=NIHSS.filter(x=>S[x[0]]!=null).length;}
+    if(el){el.textContent=nn+'/'+tot;el.parentElement.classList.toggle('done',nn===tot);}
+  });
+  const E=evaluateAll();LAST=E;
+  // NIHSS
+  const nt=E.c.nih;
+  $('#nihTot').textContent=nt.tot!=null?nt.tot:(nt.filled?nt.partial+' (parziale)':'—');
+  $('#nihSrc').textContent=nt.tot!=null?(nt.src==='item'?'calcolato dagli item':'inserito manualmente'):(nt.filled?`${nt.filled}/15 item compilati`:'');
+  const fl=disablingFlags();
+  $('#nihFlags').innerHTML=fl.length?`<div class="flagbox"><b>Elementi tipicamente disabilitanti:</b> ${fl.map(esc).join('; ')}.</div>`:(nt.tot!=null&&nt.tot<=5?`<div class="flagbox">NIHSS 0–5: un NIHSS basso non equivale a deficit non disabilitante. Valuta deambulazione, deglutizione e ADL.</div>`:'');
+  // times
+  const c=E.c;let tt='';
+  if(c.tLKW!=null)tt+=`<div class="calc">Dall’LKW: <b>${fmtH(c.tLKW)}</b>${S.esordio==='ignoto'&&c.tRec!=null?` · dal riconoscimento: <b>${fmtH(c.tRec)}</b>`:''}${S.esordio==='wakeup'&&c.tRec!=null?` · dal risveglio: <b>${fmtH(c.tRec)}</b>`:''}</div>`;
+  tt+=c.warn.map(w=>`<div class="warnline">${esc(w)}</div>`).join('');
+  $('#calcTimes').innerHTML=tt;
+  $('#calcPerf').innerHTML=c.ratio!=null?`<div class="calc">Perfusione: rapporto <b>${isFinite(c.ratio)?c.ratio.toFixed(2):'∞'}</b>, mismatch <b>${c.diff} mL</b>, core <b>${S.core} mL</b> → ${c.salv?'<b>penombra salvabile</b> (criteri EXTEND)':'<b>criteri EXTEND non soddisfatti</b>'}</div>`:'';
+  renderPanel(E);renderReport(E);
+}
+const LVNAME={indicated:'indicated',grey:'grey',case:'case',incomplete:'incomplete',notrec:'notrec',contra:'contra',nodata:'nodata'};
+function decHTML(name,r,kind){
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');const b=barState(r,kind);
+  return `<div class="dec lv-${r.level} bs-${b.cls}"><h3>${name}</h3><div class="verdict">${esc(r.title)}</div>${b.txt!==r.title?`<span class="badge st-${b.cls}">${esc(b.txt)}</span> `:''}${r.cor?`<span class="cor">COR ${esc(r.cor)}</span>`:''}
+  ${r.provisional?`<div class="prov">Provvisoria: mancano dati (sotto).</div>`:''}
+  ${r.contra.length?`<div class="blk"><div class="t">Controindicazioni assolute</div><ul>${li(r.contra)}</ul></div>`:''}
+  ${r.why.length?`<div class="blk"><div class="t">Motivo</div><ul>${li(r.why)}</ul></div>`:''}
+  ${r.cautions.length?`<div class="blk"><div class="t">Prima di procedere</div><ul>${li(r.cautions)}</ul></div>`:''}
+  ${r.relative.length?`<div class="blk"><div class="t">Controindicazioni relative presenti</div><ul>${li(r.relative)}</ul></div>`:''}
+  ${r.missing.length?`<div class="blk"><div class="t">Dati mancanti</div><ul>${li(r.missing)}</ul></div>`:''}
+  ${r.notes.length?`<div class="blk"><div class="t">Note</div><ul>${li(r.notes)}</ul></div>`:''}</div>`;
+}
+function doseHTML(d,ivt){
+  if(!d||!['indicated','grey','case'].includes(ivt.level))return '';
+  if(d.ped)return `<div class="times"><b>Dose alteplase</b> (dosaggio pediatrico non stabilito): 0,9 mg/kg = ${d.alt} mg (max 90).</div>`;
+  return `<div class="times"><b>Dosi${S.pesoStim==='si'?' (peso stimato)':''}</b>
+  <div class="row"><span>Tenecteplase 0,25 mg/kg (max 25)</span><span>${String(d.tnk).replace('.',',')} mg = ${String(d.tnkMl).replace('.',',')} mL (5 mg/mL), bolo</span></div>
+  <div class="row"><span>Alteplase 0,9 mg/kg (max 90)</span><span>${String(d.alt).replace('.',',')} mg</span></div>
+  <div class="row"><span>— bolo 10% in 1 min</span><span>${String(d.bolo).replace('.',',')} mg</span></div>
+  <div class="row"><span>— infusione in 60 min</span><span>${String(d.inf).replace('.',',')} mg</span></div></div>`;
+}
+function renderPanel(E){
+  const c=E.c;
+  let t=`<div class="times"><div class="row"><span>Ora attuale</span><span>${c.now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</span></div>
+  <div class="row"><span>Dall’LKW</span><span>${fmtH(c.tLKW)}</span></div>
+  ${S.esordio&&S.esordio!=='noto'?`<div class="row"><span>Dal ${S.esordio==='wakeup'?'risveglio':'riconoscimento'}</span><span>${fmtH(c.tRec)}</span></div>`:''}
+  <div class="row"><span>NIHSS</span><span>${c.nih.tot??'—'}</span></div></div>`;
+  $('#panel').innerHTML=t+decHTML('Trombolisi (IVT)',E.ivt,'ivt')+doseHTML(E.dose,E.ivt)+decHTML('Trombectomia (EVT)',E.evt,'evt')+`<p class="disc">Proposta automatica dai criteri inseriti. La decisione finale resta del medico.</p>`;
+  const bi=barState(E.ivt,'ivt'),be=barState(E.evt,'evt');
+  $('#bbar').innerHTML=`<a href="#panel" id="bIvt" class="st-${bi.cls}"><small>IVT</small><b>${esc(bi.txt)}</b></a><a href="#panel" id="bEvt" class="st-${be.cls}"><small>EVT</small><b>${esc(be.txt)}</b></a><a href="#sec-paz" class="tm"><small>DA LKW</small><b>${c.tLKW!=null?fmtH(c.tLKW).replace(' min',"'"):'—'}</b></a>`;
+  [['ivt',bi,'#bIvt'],['evt',be,'#bEvt']].forEach(([k,st,sel])=>{if(st.cls==='green'&&PREV[k]&&PREV[k]!=='green'){const el=$(sel);el.classList.add('flash');}PREV[k]=st.cls;});
+}
+/* ================= REPORT ================= */
+function valText(f){
+  const v=S[f.id];
+  if(f.t==='chk')return v?'Fatto':'—';
+  if(v==null||v==='')return '—';
+  if(f.t==='yn')return v==='si'?'Sì':'No';
+  if(f.t==='sel'){const o=f.o.find(x=>x[0]===v);return o?o[1]:v}
+  if(f.t==='dt'){const d=dt(v);return d?d.toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):v}
+  if(f.t==='num')return String(v).replace('.',',')+(f.u&&!f.u.includes('–')&&f.u!=='/42'?' '+f.u:'');
+  return String(v);
+}
+function buildReport(E){
+  const now=E.c.now;const secs=[];
+  SECTIONS.forEach(s=>{
+    const rows=[];
+    if(s.nihss){NIHSS.forEach(n=>rows.push([n[1],S[n[0]]!=null?S[n[0]]+' — '+NIH_D[n[0]].o[S[n[0]]]:'—']));rows.push(['NIHSS totale',E.c.nih.tot!=null?String(E.c.nih.tot)+(E.c.nih.src==='manuale'?' (manuale)':''):'—']);}
+    s.fields.forEach(f=>{if(visible(f))rows.push([lab(f),valText(f)])});
+    if(s.id==='paz'){rows.push(['Tempo dall’LKW alla valutazione',fmtH(E.c.tLKW)]);if(S.esordio&&S.esordio!=='noto')rows.push(['Tempo dal riconoscimento/risveglio',fmtH(E.c.tRec)]);}
+    if(s.id==='vas'&&E.c.ratio!=null)rows.push(['Perfusione calcolata',`rapporto ${isFinite(E.c.ratio)?E.c.ratio.toFixed(2):'∞'}, mismatch ${E.c.diff} mL → ${E.c.salv?'penombra salvabile':'criteri EXTEND non soddisfatti'}`]);
+    secs.push({title:s.title,rows});
+  });
+  const un=[];SECTIONS.forEach(s=>s.fields.forEach(f=>{if(visible(f)&&!f.opt&&f.t!=='chk'&&!isAnswered(f))un.push(s.title+': '+lab(f))}));
+  NIHSS.forEach(n=>{if(S[n[0]]==null&&S.nihssMan==null)un.push('NIHSS: '+n[1])});
+  return {now,secs,un,ivt:E.ivt,evt:E.evt,dose:E.dose};
+}
+function decRows(name,r){
+  return [[name,r.title+(r.cor?` (COR ${r.cor})`:'')+(r.provisional?' — provvisoria':'')],
+   ...r.contra.map(x=>['Controindicazione assoluta',x]),...r.why.map(x=>['Motivo',x]),...r.cautions.map(x=>['Prima di procedere',x]),...r.relative.map(x=>['Controindicazione relativa',x]),...r.missing.map(x=>['Dato mancante',x]),...r.notes.map(x=>['Nota',x])];
+}
+function doseRows(d,ivt){if(!d||!POS.includes(ivt.level))return [];if(d.ped)return [['Alteplase 0,9 mg/kg',d.alt+' mg (dosaggio pediatrico non stabilito)']];return [['Tenecteplase 0,25 mg/kg',`${d.tnk} mg = ${d.tnkMl} mL, bolo unico`],['Alteplase 0,9 mg/kg',`${d.alt} mg: bolo ${d.bolo} mg in 1 min, infusione ${d.inf} mg in 60 min`]];}
+function renderReport(E){
+  const R=buildReport(E);
+  const tbl=(rows)=>`<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
+  $('#repBody').innerHTML=`<p class="sub">Valutazione del ${R.now.toLocaleString('it-IT')}${S.pid?' · '+esc(S.pid):''}</p>
+  <h4>Decisione proposta</h4>${tbl([...decRows('Trombolisi (IVT)',R.ivt),...doseRows(R.dose,R.ivt),...decRows('Trombectomia (EVT)',R.evt)])}
+  ${R.secs.map(s=>`<h4>${esc(s.title)}</h4>${tbl(s.rows)}`).join('')}
+  <h4>Voci non ancora compilate (${R.un.length})</h4>${R.un.length?`<ul>${R.un.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>Nessuna.</p>'}`;
+}
+const SRC='Versione Trento (senza finestra estesa con perfusione). Criteri da sintesi della 2026 AHA/ASA Guideline for the Early Management of Patients With Acute Ischemic Stroke (Prabhakaran et al., Stroke 2026;57:e316–e436). Strumento di supporto: la decisione finale resta del medico.';
+function stamp(d){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`}
+function fname(ext){return `valutazione_ictus_TN_${S.pid?S.pid.replace(/[^\w-]+/g,'_')+'_':''}${stamp(new Date())}.${ext}`}
+function msg(t){$('#xMsg').textContent=t}
+function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+async function save(filename,data){
+  const blob=data instanceof Blob?data:new Blob([data]);
+  try{
+    if(isIOS()&&navigator.canShare){
+      const file=new File([blob],filename,{type:filename.endsWith('.pdf')?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:filename});msg('File pronto: '+filename);return}
+    }
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    msg('File scaricato: '+filename);
+  }catch(e){msg(e&&e.name==='AbortError'?'Salvataggio annullato.':'Salvataggio non riuscito: puoi usare “Copia testo”.')}
+}
+function pdfSafe(s){return String(s).replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/→/g,'->').replace(/[–—−]/g,'-').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/×/g,'x').replace(/µ/g,'u').replace(/₂/g,'2').replace(/²/g,'2').replace(/≫/g,'>>').replace(/∞/g,'inf').replace(/·/g,'-').replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'')}
+async function exportPdf(){
+  if(!window.jspdf){msg('Libreria PDF non caricata: controlla la connessione e ricarica la pagina.');return}
+  const E=evaluateAll();const R=buildReport(E);const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  if(typeof doc.autoTable!=='function'){msg('Plugin tabelle PDF non caricato: ricarica la pagina.');return}
+  const W=doc.internal.pageSize.getWidth();
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(pdfSafe('Ictus ischemico acuto - valutazione IVT / EVT'),14,16);
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(pdfSafe(`Valutazione del ${R.now.toLocaleString('it-IT')}${S.pid?'  -  '+S.pid:''}`),14,22);
+  const colr={indicated:[30,122,70],grey:[107,79,163],case:[154,91,0],incomplete:[31,95,168],notrec:[179,38,30],contra:[179,38,30],nodata:[76,85,96]};
+  let y=28;
+  [['TROMBOLISI (IVT)',R.ivt],['TROMBECTOMIA (EVT)',R.evt]].forEach(([n,r],i)=>{
+    const x=14+i*((W-28)/2+2),w=(W-28)/2-2;doc.setFillColor(...colr[r.level]);doc.roundedRect(x,y,w,16,2,2,'F');
+    doc.setTextColor(255);doc.setFontSize(8.5);doc.text(n,x+3,y+5);doc.setFontSize(12);doc.setFont('helvetica','bold');doc.text(pdfSafe(r.title+(r.cor?'  (COR '+r.cor+')':'')),x+3,y+11.5,{maxWidth:w-6});doc.setFont('helvetica','normal');doc.setTextColor(0);
+  });
+  y+=21;
+  const T=(title,rows)=>{doc.autoTable({startY:y,head:[[pdfSafe(title),'']],body:rows.map(r=>[pdfSafe(r[0]),pdfSafe(r[1])]),theme:'grid',styles:{fontSize:8.3,cellPadding:1.6,overflow:'linebreak'},headStyles:{fillColor:[18,53,95],textColor:255},columnStyles:{0:{cellWidth:72,fontStyle:'bold'}},margin:{left:14,right:14}});y=doc.lastAutoTable.finalY+5;};
+  T('Decisione proposta',[...decRows('Trombolisi (IVT)',R.ivt),...doseRows(R.dose,R.ivt),...decRows('Trombectomia (EVT)',R.evt)]);
+  R.secs.forEach(s=>T(s.title,s.rows));
+  T('Voci non compilate ('+R.un.length+')',R.un.length?R.un.map(u=>{const i=u.indexOf(': ');return [u.slice(0,i),u.slice(i+2)]}):[['Nessuna','']]);
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7.2);doc.setTextColor(90);doc.text(doc.splitTextToSize(pdfSafe(SRC),W-40),14,289);doc.text(`${i}/${n}`,W-14,289,{align:'right'});}
+  await save(fname('pdf'),doc.output('blob'));
+}
+async function exportXls(){
+  if(!window.XLSX){msg('Libreria Excel non caricata: controlla la connessione e ricarica la pagina.');return}
+  const E=evaluateAll();const R=buildReport(E);
+  const rows=[['Valutazione ictus acuto — IVT / EVT'],['Data/ora',R.now.toLocaleString('it-IT')],['Identificativo',S.pid||''],[],['Sezione','Voce','Valore']];
+  rows.push(...decRows('Trombolisi (IVT)',R.ivt).map(r=>['Decisione',r[0],r[1]]),...doseRows(R.dose,R.ivt).map(r=>['Decisione',r[0],r[1]]),...decRows('Trombectomia (EVT)',R.evt).map(r=>['Decisione',r[0],r[1]]));
+  R.secs.forEach(s=>s.rows.forEach(r=>rows.push([s.title,r[0],r[1]])));
+  R.un.forEach(u=>rows.push(['Non compilato',u,'']));
+  rows.push([],[SRC]);
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:26},{wch:60},{wch:80}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Riepilogo');
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  await save(fname('xlsx'),new Blob([buf]));
+}
+function reportText(){
+  const E=evaluateAll();const R=buildReport(E);const L=[];
+  L.push('VALUTAZIONE ICTUS ACUTO — IVT / EVT',`Data/ora: ${R.now.toLocaleString('it-IT')}${S.pid?' — '+S.pid:''}`,'');
+  L.push('DECISIONE PROPOSTA');[...decRows('Trombolisi (IVT)',R.ivt),...doseRows(R.dose,R.ivt),...decRows('Trombectomia (EVT)',R.evt)].forEach(r=>L.push(`- ${r[0]}: ${r[1]}`));
+  R.secs.forEach(s=>{const rr=s.rows.filter(r=>r[1]!=='—');if(!rr.length)return;L.push('',s.title.toUpperCase());rr.forEach(r=>L.push(`- ${r[0]}: ${r[1]}`))});
+  if(R.un.length){L.push('','NON COMPILATO');R.un.forEach(u=>L.push('- '+u))}
+  L.push('',SRC);return L.join('\n');
+}
+async function copyText(){try{await navigator.clipboard.writeText(reportText());msg('Testo copiato negli appunti.')}catch(e){msg('Copia non riuscita: seleziona il riepilogo qui sotto e copialo a mano.')}}
+function confirmBox(t,fn){$('#modalText').textContent=t;$('#modal').classList.add('on');$('#modalYes').onclick=()=>{$('#modal').classList.remove('on');fn()};$('#modalNo').onclick=()=>$('#modal').classList.remove('on');}
+function resetAll(){S={};document.querySelectorAll('[data-num],[data-txt],[data-dt]').forEach(i=>i.value='');refresh();msg('Dati cancellati.');window.scrollTo(0,0)}
+buildForm();refresh();setInterval(()=>{if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))refresh();else renderPanel(evaluateAll())},30000);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
